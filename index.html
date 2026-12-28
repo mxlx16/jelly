@@ -42,17 +42,17 @@
     transform:translate(calc(var(--px) * -5px), -100%); transition:transform 1.2s var(--ease-out); }
   .isles svg { position:absolute; bottom:-1px; height:100%; overflow:visible; }
   .isles .l { left:3%; width:120px; } .isles .r { right:5%; width:84px; }
-  .fronds { position:fixed; left:0; right:0; bottom:0; z-index:4; pointer-events:none; mix-blend-mode:multiply; opacity:.16; overflow:hidden; }
-  .fronds svg { position:absolute; overflow:visible; }
+  .fronds { position:fixed; left:0; right:0; bottom:0; z-index:4; pointer-events:none; opacity:.09; overflow:hidden; }
+  .fronds svg { position:absolute; overflow:visible; will-change:transform; }
   .fronds .a { left:-30vw; top:6%; width:90vw; max-width:620px; transform-origin:0 0; animation:sway 11s ease-in-out infinite alternate; }
   .fronds .b { right:-26vw; top:42%; width:80vw; max-width:560px; transform-origin:100% 0; animation:sway 14s ease-in-out -5s infinite alternate-reverse; }
-  .leaf { position:fixed; z-index:5; pointer-events:none; overflow:visible; filter:blur(2.4px);
+  .leaf { position:fixed; z-index:5; pointer-events:none; overflow:visible; will-change:transform;
     right:-18vw; top:calc(-10vh + env(safe-area-inset-top)); width:62vw; max-width:420px; transform-origin:100% 0;
     translate:calc(var(--px) * 12px) calc(var(--py) * 6px); animation:sway 9s ease-in-out -2s infinite alternate; transition:translate 1.2s var(--ease-out); }
   @keyframes sway { from { transform:rotate(-2.5deg) translateY(0); } to { transform:rotate(3deg) translateY(8px); } }
 
   /* ---------- masthead ---------- */
-  .masthead { position:fixed; left:0; right:0; top:0; z-index:3; text-align:center; padding:calc(env(safe-area-inset-top) + 18px) 20px 0; pointer-events:none; }
+  .masthead { position:fixed; left:0; right:0; top:0; z-index:3; text-align:center; padding:calc(env(safe-area-inset-top) + max(44px, 6.5vh)) 20px 0; pointer-events:none; }
   h1 { font:400 clamp(44px, 13vw, 76px)/.92 'Gloock', serif; letter-spacing:-.025em; margin:0; color:var(--ink); }
   .status { margin:10px 0 0; display:inline-flex; align-items:center; gap:7px; font-weight:600; font-size:13.5px; color:var(--coral); }
   .status svg { width:15px; height:15px; flex:none; }
@@ -79,6 +79,8 @@
   .floor + .floor::before { content:''; position:absolute; top:-3px; left:4px; right:4px; height:6px;
     background:radial-gradient(circle at 5px 0, transparent 3.4px, var(--icing) 3.8px 5px, transparent 5.4px) 0 0/10px 6px repeat-x;
     filter:drop-shadow(0 1px 0 rgba(93,52,23,.35)); }
+  .floor.solo { grid-template-columns:1fr 2fr 1fr; align-items:center; }
+  .floor.solo .star { width:34px; height:34px; justify-self:center; margin-top:14px; filter:drop-shadow(0 1px 0 rgba(93,52,23,.35)); }
   .pillar { background:radial-gradient(circle, var(--icing) 1.8px, transparent 2.3px) 50% 2px/5px 8px repeat-y; opacity:.9; margin:4px 0 0; }
   .date { display:flex; justify-content:center; margin:0 0 6px; }
   .date .txt { display:inline-flex; align-items:center; gap:4px; padding:3px 8px 2px; border-radius:999px;
@@ -135,14 +137,21 @@
     box-shadow:inset 0 0 0 2px rgba(138,80,36,.45), inset 3px 0 6px rgba(80,46,20,.35); }
   .side::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,232,186,.38), rgba(255,240,206,.18)); mix-blend-mode:screen; }
   .side::before { content:''; position:absolute; left:5px; top:10px; bottom:12px; width:4px; background:radial-gradient(circle, var(--icing) 1.8px, transparent 2.3px) 0 0/4px 8px repeat-y; opacity:.85; }
+  /* palm trees on the sandbar, planted behind the house corners */
+  .palm { position:absolute; z-index:0; pointer-events:none; will-change:transform; display:block; }
+  /* one painted palm (498x900, trunk base at 43.5% across), mirrored for the right side, leaning outward */
+  .palm.l { height:440px; width:243px; transform-origin:43.5% 99%; animation:palmL 7s ease-in-out infinite alternate; }
+  .palm.r { height:420px; width:232px; transform-origin:56.5% 99%; animation:palmR 8s ease-in-out -3s infinite alternate; }
+  @keyframes palmL { from { transform:rotate(-12deg); } to { transform:rotate(-10deg); } }
+  @keyframes palmR { from { transform:scaleX(-1) rotate(-5deg); } to { transform:scaleX(-1) rotate(-3deg); } }
   /* sandbar: back half behind the house, front lip over its base so it stands IN the sand */
   .sand { position:absolute; left:-110px; width:560px; height:120px; pointer-events:none; }
-  .sand.back { z-index:0; } .sand.front { z-index:3; }
+  .sand.back { z-index:0; } .sand.front { z-index:3; will-change:transform; }
   .sand svg { width:100%; height:100%; display:block; overflow:visible; }
 
   /* the house mirrored in the lagoon */
   .reflect { position:absolute; left:0; width:340px; z-index:-1; pointer-events:none; transform:scaleY(-1); opacity:.24;
-    filter:url(#ripple) blur(1.6px) saturate(.75);
+    filter:blur(1.8px) saturate(.75);
     -webkit-mask-image:linear-gradient(to top, #000, rgba(0,0,0,.4) 30%, transparent 62%); mask-image:linear-gradient(to top, #000, rgba(0,0,0,.4) 30%, transparent 62%); }
   
 
@@ -189,6 +198,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .fronds svg, .leaf, .win.ready::before { animation:none; }
+    .palm { animation-play-state:paused; }
     .sh, .frame { transition:none !important; }
     .shake { animation:none; }
   }
@@ -196,12 +206,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="ripple" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.11" numOctaves="2" seed="4" result="n">
-      <animate attributeName="baseFrequency" dur="7s" values="0.006 0.11;0.007 0.125;0.006 0.11" repeatCount="indefinite"/>
-    </feTurbulence>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
+
 </svg>
 
 <canvas id="sea" aria-hidden="true"></canvas>
@@ -239,6 +244,9 @@
       <path d="M40 56 C 78 30, 182 24, 280 24 C 378 24, 482 30, 520 56 C 482 84, 378 94, 280 94 C 182 94, 78 84, 40 56 Z" fill="url(#sandG)"/>
     </svg>
   </div>
+
+  <img class="palm l" id="palmL" src="img/palm.webp" alt="" aria-hidden="true">
+  <img class="palm r" id="palmR" src="img/palm.webp" alt="" aria-hidden="true">
 
   <svg class="roof" id="roof" viewBox="0 0 400 176" aria-hidden="true">
     <defs>
@@ -342,6 +350,7 @@
   const SUN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9L13 13M13 3l-1.1 1.1M4.1 11.9L3 13"/></svg>';
   const CAMERA = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="30" height="22" rx="5"/><circle cx="20" cy="22" r="6"/><path d="M14 11l2.5-4h7L26 11"/></svg>';
   const SHUTTER = ['aqua', 'peach', 'shell'];
+  const STAR = '<svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 C22 14 26 18 36 20 C26 22 22 26 20 36 C18 26 14 22 4 20 C14 18 18 14 20 4 Z" fill="none" stroke="#fffdf8" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.2" fill="#ff9a7f"/></svg>';
   // an opened window with no photo yet: a lit room with a little heart in it
   const HEART = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50"><path d="M20 33 C 12 27, 9 23, 9 19.5 C 9 16.5 11.3 14.5 14 14.5 C 16.4 14.5 18.4 16 20 18.2 C 21.6 16 23.6 14.5 26 14.5 C 28.7 14.5 31 16.5 31 19.5 C 31 23 28 27 20 33 Z" fill="#e0664d" opacity=".85"/></svg>')}") center 55%/55% no-repeat`;
   const ROOM = 'radial-gradient(70% 60% at 50% 60%, #fff3d6, #ffd79a 55%, #f0a868)';
@@ -432,6 +441,10 @@
         wins.appendChild(b);
       }
       floor.appendChild(wing);
+    }
+    if (totalDays % 2) {
+      floor.classList.add('solo');
+      floor.insertAdjacentHTML('afterbegin', STAR); floor.insertAdjacentHTML('beforeend', STAR);
     }
     walls.insertAdjacentHTML('beforeend', '<span class="light"></span><span class="rim"></span>');
     setToday();
@@ -618,7 +631,7 @@
   }
   frond(document.querySelector('.fronds .a'), 7, '#06323a', 3.2);
   frond(document.querySelector('.fronds .b'), 91, '#06323a', 3.2);
-  frond($('leaf'), 33, 'url(#leafG)', 0);
+  frond($('leaf'), 33, 'url(#leafG)', 2.2);
   $('leaf').insertAdjacentHTML('afterbegin', '<defs><linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e4a3c"/><stop offset="1" stop-color="#1f7a5c"/></linearGradient></defs>');
   $('leaf').style.transform = 'scaleX(-1)';
 
@@ -631,6 +644,10 @@
     const ground = $('ground'), baseY = ground.offsetTop + ground.offsetHeight;
     sandBack.style.top = sandFront.style.top = (baseY - 62) + 'px';
     reflect.style.top = baseY + 'px';
+    // palms grow from behind the house corners (svg 250 wide = scale .833, trunk base at viewBox (150,692))
+    const pl = $('palmL'), pr = $('palmR');
+    pl.style.left = (14 - .435 * 243) + 'px'; pl.style.top = (baseY - 10 - 440 * .99) + 'px';
+    pr.style.left = (322 - .565 * 232) + 'px'; pr.style.top = (baseY - 10 - 420 * .99) + 'px';
     const side = $('side'), w = $('walls');
     side.style.top = w.offsetTop + 'px'; side.style.height = (baseY - w.offsetTop) + 'px';
   }
@@ -709,7 +726,7 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const uRes = gl.getUniformLocation(prog, 'res'), uT = gl.getUniformLocation(prog, 't'), uHz = gl.getUniformLocation(prog, 'hz');
-      const SCALE = Math.min(devicePixelRatio || 1, 2) * .5;
+      const SCALE = Math.min(devicePixelRatio || 1, 2) * .34;
       const size = () => { sea.width = Math.round(innerWidth * SCALE); sea.height = Math.round(innerHeight * SCALE); gl.viewport(0, 0, sea.width, sea.height); };
       size(); addEventListener('resize', size);
       draw = time => {
@@ -727,15 +744,18 @@
   const motes = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), r: .7 + Math.random() * 1.9, v: 10 + Math.random() * 22, a: .45 + Math.random() * .5, p: Math.random() * 6.28 }));
   const msize = () => { mc.width = innerWidth * DPR; mc.height = innerHeight * DPR; };
   msize(); addEventListener('resize', msize);
+  const sprite = document.createElement('canvas'); sprite.width = sprite.height = 32;
+  (() => { const g = sprite.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.28, 'rgba(255,255,255,.95)'); gr.addColorStop(.45, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32); })();
   function drawMotes(dt, time) {
     mx.clearRect(0, 0, mc.width, mc.height);
-    mx.shadowColor = 'rgba(255,255,255,.9)'; mx.shadowBlur = 6 * DPR;
     for (const m of motes) {
       m.y += m.v * dt / innerHeight; if (m.y > 1.03) { m.y = -.03; m.x = Math.random(); }
-      const x = (m.x * innerWidth + Math.sin(time / 1600 + m.p) * 14) * DPR, y = m.y * innerHeight * DPR;
-      mx.beginPath(); mx.arc(x, y, m.r * DPR, 0, 6.283);
-      mx.fillStyle = `rgba(255,255,255,${m.a})`; mx.fill();
+      const x = (m.x * innerWidth + Math.sin(time / 1600 + m.p) * 14) * DPR, y = m.y * innerHeight * DPR, sz = m.r * 7 * DPR;
+      mx.globalAlpha = m.a; mx.drawImage(sprite, x - sz / 2, y - sz / 2, sz, sz);
     }
+    mx.globalAlpha = 1;
   }
 
   // ---------- a little depth when the pointer moves ----------
@@ -746,22 +766,24 @@
 
   let last = performance.now();
   function tick(time) {
+    requestAnimationFrame(tick);
+    if (time - last < 31 || document.hidden || sheet.classList.contains('in')) return;
     const dt = Math.min((time - last) / 1000, .05); last = time;
     draw(time);
     drawMotes(dt, time);
-    requestAnimationFrame(tick);
   }
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { const n = new Date(); n.setHours(0, 0, 0, 0); if (+n !== +today) location.reload(); }
   });
 
-  if (reduce) document.querySelectorAll('#sandFront animate, #ripple animate').forEach(a => a.remove());
+  if (reduce) document.querySelectorAll('#sandFront animate').forEach(a => a.remove());
   render();
   fit();
   addEventListener('resize', () => { fit(); if (reduce) draw(0); });
   document.fonts && document.fonts.ready.then(fit);
-  if (reduce) draw(0); else requestAnimationFrame(tick);
+  draw(performance.now()); drawMotes(0, 0);
+  if (!reduce) requestAnimationFrame(tick);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();
 </script>
